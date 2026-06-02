@@ -15,7 +15,7 @@ function Lomba() {
 
   const [search, setSearch] = useState("");
 
-  // 🔍 SEARCH
+  // ================= SEARCH =================
   const filteredData = data.filter((item) =>
     Object.values(item)
       .join(" ")
@@ -23,7 +23,7 @@ function Lomba() {
       .includes(search.toLowerCase())
   );
 
-  // 🏆 RANKING
+  // ================= RANKING =================
   const rankedData = [...filteredData]
     .sort((a, b) => b.nilai - a.nilai)
     .map((item, index) => ({
@@ -31,27 +31,51 @@ function Lomba() {
       ranking: index + 1,
     }));
 
-  // ➕ TAMBAH / EDIT
+  // ================= SUBMIT =================
   const handleSubmit = () => {
-    if (!form.nama || !form.peserta || !form.nilai) return;
+    if (!form.nama || !form.peserta || !form.nilai) {
+      alert("Semua field wajib diisi!");
+      return;
+    }
 
     if (form.id) {
       setData(data.map((d) => (d.id === form.id ? form : d)));
     } else {
       setData([
         ...data,
-        { ...form, id: Date.now(), nilai: Number(form.nilai) },
+        {
+          ...form,
+          id: Date.now(),
+          nilai: Number(form.nilai),
+        },
       ]);
     }
 
-    setForm({ id: null, nama: "", peserta: "", nilai: "" });
+    setForm({
+      id: null,
+      nama: "",
+      peserta: "",
+      nilai: "",
+    });
   };
 
-  const handleEdit = (item) => setForm(item);
+  // ================= EDIT =================
+  const handleEdit = (item) => {
+    setForm(item);
+  };
 
-  const handleDelete = (id) =>
-    setData(data.filter((d) => d.id !== id));
+  // ================= DELETE =================
+  const handleDelete = (id) => {
+    const confirmDelete = window.confirm(
+      "Yakin ingin menghapus data?"
+    );
 
+    if (confirmDelete) {
+      setData(data.filter((d) => d.id !== id));
+    }
+  };
+
+  // ================= DOWNLOAD CSV =================
   const handleDownload = () => {
     const csv = [
       ["Ranking", "Nama Inovasi", "Peserta", "Nilai"],
@@ -65,8 +89,11 @@ function Lomba() {
       .map((e) => e.join(","))
       .join("\n");
 
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
 
     const a = document.createElement("a");
     a.href = url;
@@ -75,90 +102,335 @@ function Lomba() {
   };
 
   return (
-    <div>
-      <h2>Lomba Inovasi</h2>
+    <div
+      style={{
+        padding: "30px",
+        background: "#f4f7fb",
+        minHeight: "100vh",
+        fontFamily: "Arial",
+      }}
+    >
+      {/* HEADER */}
+      <div
+        style={{
+          background: "linear-gradient(135deg,#2563eb,#1e40af)",
+          padding: "25px",
+          borderRadius: "20px",
+          color: "white",
+          marginBottom: "25px",
+          boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
+        }}
+      >
+        <h1 style={{ margin: 0 }}>🏆 Lomba Inovasi</h1>
+        <p style={{ marginTop: "8px", opacity: 0.9 }}>
+          Kelola data peserta lomba inovasi dengan mudah
+        </p>
+      </div>
 
       {/* FORM */}
-      <div style={{ marginBottom: "20px" }}>
-        <input
-          placeholder="Nama Inovasi"
-          value={form.nama}
-          onChange={(e) =>
-            setForm({ ...form, nama: e.target.value })
-          }
-        />
+      <div
+        style={{
+          background: "white",
+          padding: "25px",
+          borderRadius: "20px",
+          marginBottom: "25px",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+        }}
+      >
+        <h3 style={{ marginBottom: "20px" }}>
+          {form.id ? "✏️ Edit Data" : "➕ Tambah Data"}
+        </h3>
 
-        <input
-          placeholder="Peserta"
-          value={form.peserta}
-          onChange={(e) =>
-            setForm({ ...form, peserta: e.target.value })
-          }
-        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
+            gap: "15px",
+          }}
+        >
+          <input
+            type="text"
+            placeholder="Nama Inovasi"
+            value={form.nama}
+            onChange={(e) =>
+              setForm({ ...form, nama: e.target.value })
+            }
+            style={inputStyle}
+          />
 
-        <input
-          type="number"
-          placeholder="Nilai"
-          value={form.nilai}
-          onChange={(e) =>
-            setForm({ ...form, nilai: e.target.value })
-          }
-        />
+          <input
+            type="text"
+            placeholder="Nama Peserta"
+            value={form.peserta}
+            onChange={(e) =>
+              setForm({ ...form, peserta: e.target.value })
+            }
+            style={inputStyle}
+          />
 
-        <button onClick={handleSubmit}>
-          {form.id ? "Update" : "Tambah"}
+          <input
+            type="number"
+            placeholder="Nilai"
+            value={form.nilai}
+            onChange={(e) =>
+              setForm({ ...form, nilai: e.target.value })
+            }
+            style={inputStyle}
+          />
+        </div>
+
+        <button
+          onClick={handleSubmit}
+          style={{
+            marginTop: "20px",
+            padding: "12px 24px",
+            border: "none",
+            borderRadius: "12px",
+            background: form.id ? "#f59e0b" : "#2563eb",
+            color: "white",
+            fontWeight: "bold",
+            cursor: "pointer",
+            fontSize: "15px",
+          }}
+        >
+          {form.id ? "Update Data" : "Tambah Data"}
         </button>
       </div>
 
-      {/* SEARCH */}
-      <input
-        placeholder="Cari semua data..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+      {/* SEARCH + DOWNLOAD */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "15px",
+          marginBottom: "20px",
+        }}
+      >
+        <input
+          type="text"
+          placeholder="🔍 Cari data..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{
+            ...inputStyle,
+            width: "320px",
+          }}
+        />
 
-      <br /><br />
-      <button onClick={handleDownload}>Download CSV</button>
+        <button
+          onClick={handleDownload}
+          style={{
+            padding: "12px 22px",
+            border: "none",
+            borderRadius: "12px",
+            background: "#16a34a",
+            color: "white",
+            fontWeight: "bold",
+            cursor: "pointer",
+          }}
+        >
+          ⬇ Download CSV
+        </button>
+      </div>
+
+      {/* CARD INFO */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))",
+          gap: "20px",
+          marginBottom: "25px",
+        }}
+      >
+        <div style={cardStyle}>
+          <h2>{data.length}</h2>
+          <p>Total Peserta</p>
+        </div>
+
+        <div style={cardStyle}>
+          <h2>
+            {data.length > 0
+              ? Math.max(...data.map((d) => d.nilai))
+              : 0}
+          </h2>
+          <p>Nilai Tertinggi</p>
+        </div>
+
+        <div style={cardStyle}>
+          <h2>
+            {data.length > 0
+              ? (
+                  data.reduce((a, b) => a + b.nilai, 0) /
+                  data.length
+                ).toFixed(1)
+              : 0}
+          </h2>
+          <p>Rata-rata Nilai</p>
+        </div>
+      </div>
 
       {/* TABLE */}
-      <table border="1" style={{ marginTop: "10px", width: "100%" }}>
-        <thead>
-          <tr>
-            <th>Ranking</th>
-            <th>Nama</th>
-            <th>Peserta</th>
-            <th>Nilai</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {rankedData.length === 0 ? (
-            <tr>
-              <td colSpan="5">Data kosong</td>
+      <div
+        style={{
+          background: "white",
+          borderRadius: "20px",
+          overflow: "hidden",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+        }}
+      >
+        <table
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+          }}
+        >
+          <thead>
+            <tr
+              style={{
+                background: "#2563eb",
+                color: "white",
+              }}
+            >
+              <th style={thStyle}>Ranking</th>
+              <th style={thStyle}>Nama Inovasi</th>
+              <th style={thStyle}>Peserta</th>
+              <th style={thStyle}>Nilai</th>
+              <th style={thStyle}>Aksi</th>
             </tr>
-          ) : (
-            rankedData.map((item) => (
-              <tr key={item.id}>
-                <td>{item.ranking}</td>
-                <td>{item.nama}</td>
-                <td>{item.peserta}</td>
-                <td>{item.nilai}</td>
-                <td>
-                  <button onClick={() => handleEdit(item)}>
-                    Edit
-                  </button>
-                  <button onClick={() => handleDelete(item.id)}>
-                    Hapus
-                  </button>
+          </thead>
+
+          <tbody>
+            {rankedData.length === 0 ? (
+              <tr>
+                <td
+                  colSpan="5"
+                  style={{
+                    textAlign: "center",
+                    padding: "30px",
+                  }}
+                >
+                  Data kosong
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              rankedData.map((item) => (
+                <tr
+                  key={item.id}
+                  style={{
+                    borderBottom: "1px solid #eee",
+                  }}
+                >
+                  <td style={tdStyle}>
+                    <span
+                      style={{
+                        background:
+                          item.ranking === 1
+                            ? "#facc15"
+                            : item.ranking === 2
+                            ? "#d1d5db"
+                            : item.ranking === 3
+                            ? "#fb923c"
+                            : "#e5e7eb",
+                        padding: "8px 14px",
+                        borderRadius: "20px",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      #{item.ranking}
+                    </span>
+                  </td>
+
+                  <td style={tdStyle}>{item.nama}</td>
+
+                  <td style={tdStyle}>{item.peserta}</td>
+
+                  <td style={tdStyle}>
+                    <strong>{item.nilai}</strong>
+                  </td>
+
+                  <td style={tdStyle}>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "10px",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <button
+                        onClick={() => handleEdit(item)}
+                        style={editBtn}
+                      >
+                        ✏ Edit
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          handleDelete(item.id)
+                        }
+                        style={deleteBtn}
+                      >
+                        🗑 Hapus
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
+
+// ================= STYLE =================
+
+const inputStyle = {
+  padding: "12px",
+  borderRadius: "12px",
+  border: "1px solid #d1d5db",
+  fontSize: "14px",
+  outline: "none",
+};
+
+const cardStyle = {
+  background: "white",
+  padding: "20px",
+  borderRadius: "18px",
+  textAlign: "center",
+  boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+};
+
+const thStyle = {
+  padding: "16px",
+  textAlign: "center",
+};
+
+const tdStyle = {
+  padding: "16px",
+  textAlign: "center",
+};
+
+const editBtn = {
+  padding: "8px 14px",
+  border: "none",
+  borderRadius: "10px",
+  background: "#f59e0b",
+  color: "white",
+  cursor: "pointer",
+  fontWeight: "bold",
+};
+
+const deleteBtn = {
+  padding: "8px 14px",
+  border: "none",
+  borderRadius: "10px",
+  background: "#dc2626",
+  color: "white",
+  cursor: "pointer",
+  fontWeight: "bold",
+};
 
 export default Lomba;

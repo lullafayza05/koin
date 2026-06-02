@@ -1,4 +1,7 @@
-import React, { useState } from "react";
+import React, {
+  useState,
+  useEffect,
+} from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 
@@ -6,6 +9,8 @@ function Database({
   setDataInovasi,
   dataInovasi,
   setPage,
+  editData,
+  setEditData,
 }) {
   /* ================= STATE ================= */
 
@@ -39,6 +44,7 @@ function Database({
 
   const [hasilInovasi, setHasilInovasi] =
     useState("");
+    
 
   /* ================= QUILL ================= */
 
@@ -97,25 +103,43 @@ const handleSubmit = () => {
     alert("Semua data wajib diisi!");
     return;
   }
+  let skorKematangan = "";
 
-  const dataBaru = {
-    id: Date.now(),
-    namaInovasi: formData.namaInovasi,
-    namaAkun: username,
-    tahapan: formData.tahapan,
-    inisiator: formData.inisiator,
-    klasifikasi: formData.klasifikasi,
-    jenis: formData.jenis,
-    bentuk: formData.bentuk,
-    astaCita: formData.astaCita,
-    urusan: formData.urusan,
-    waktuUji: formData.waktuUji,
-    waktuPenerapan:
-      formData.waktuPenerapan,
-    perkembangan:
-      formData.perkembangan,
-    koordinat: koordinat,
-  };
+if (formData.tahapan === "Inisiatif") {
+  skorKematangan = 1;
+} else if (formData.tahapan === "Uji Coba") {
+  skorKematangan = 2;
+} else if (formData.tahapan === "Penerapan") {
+  skorKematangan = 3;
+}
+
+ const dataBaru = {
+  id: Date.now(),
+
+  namaPemda: "Kabupaten Klaten",
+
+  namaInovasi: formData.namaInovasi,
+
+  namaAkun: username,
+
+  tahapan: formData.tahapan,
+
+  inisiator: formData.inisiator,
+
+  urusan: formData.urusan,
+
+  waktuUji: formData.waktuUji,
+
+  waktuPenerapan:
+    formData.waktuPenerapan,
+
+  perkembangan:
+    formData.perkembangan,
+
+  koordinat: koordinat,
+
+  kematangan: skorKematangan,
+};
 
   setDataInovasi([
     ...dataInovasi,

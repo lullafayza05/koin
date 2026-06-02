@@ -1,31 +1,85 @@
 import { useState } from "react";
+
+import {
+  FaLightbulb,
+  FaPaperPlane,
+  FaCalculator,
+  FaFistRaised,
+  FaHandsHelping,
+  FaCheckSquare,
+} from "react-icons/fa";
+
 function Dashboard({ data }) {
-  const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState("Semua");
+  const [search, setSearch] =
+    useState("");
 
+  const [filterStatus, setFilterStatus] =
+    useState("Semua");
 
-  const filteredData = data.filter((item) => {
-    const keyword = search.toLowerCase();
+  /* ================= FILTER ================= */
 
-    const matchSearch =
-      String(item.pemda || "").toLowerCase().includes(keyword) ||
-      String(item.akun || "").toLowerCase().includes(keyword) ||
-      String(item.nama || "").toLowerCase().includes(keyword) ||
-      String(item.inovasi || "").toLowerCase().includes(keyword) ||
-      String(item.tahapan || "").toLowerCase().includes(keyword) ||
-      String(item.inisiator || "").toLowerCase().includes(keyword) ||
-      String(item.koordinat || "").toLowerCase().includes(keyword) ||
-      String(item.urusan || "").toLowerCase().includes(keyword) ||
-      String(item.penerapan || "").toLowerCase().includes(keyword) ||
-      String(item.pengembangan || "").toLowerCase().includes(keyword) ||
-      String(item.skor || "").toLowerCase().includes(keyword) ||
-      String(item.aksi || "").toLowerCase().includes(keyword);
+  const filteredData = data.filter(
+    (item) => {
+      const keyword =
+        search.toLowerCase();
+const matchSearch =
+  String(item.namaPemda || "")
+    .toLowerCase()
+    .includes(keyword) ||
 
-    const matchStatus =
-      filterStatus === "Semua" || item.inovasi === filterStatus;
+  String(item.namaAkun || "")
+    .toLowerCase()
+    .includes(keyword) ||
 
-    return matchSearch && matchStatus;
-  });
+  String(item.namaInovasi || "")
+    .toLowerCase()
+    .includes(keyword) ||
+
+  String(item.tahapan || "")
+    .toLowerCase()
+    .includes(keyword) ||
+
+  String(item.inisiator || "")
+    .toLowerCase()
+    .includes(keyword) ||
+
+  String(item.koordinat || "")
+    .toLowerCase()
+    .includes(keyword) ||
+
+  String(item.urusan || "")
+    .toLowerCase()
+    .includes(keyword) ||
+
+  String(item.waktuUji| "")
+    .toLowerCase()
+    .includes(keyword) ||
+
+  String(item.waktuPenerapan || "")
+    .toLowerCase()
+    .includes(keyword) ||
+
+  String(item.kematangan || "")
+    .toLowerCase()
+    .includes(keyword);
+
+  String(item.aksi || "") 
+  .toLowerCase() 
+  .includes(keyword);
+
+      const matchStatus =
+        filterStatus === "Semua" ||
+        item.tahapan ===
+          filterStatus;
+
+      return (
+        matchSearch &&
+        matchStatus
+      );
+    }
+  );
+
+  /* ================= DOWNLOAD CSV ================= */
 
   const handleDownload = () => {
     const csv = [
@@ -33,83 +87,271 @@ function Dashboard({ data }) {
         "Pemda",
         "Akun",
         "Nama",
-        "Inovasi",
         "Tahapan",
         "Inisiator",
         "Koordinat",
         "Urusan",
-        "Penerapan",
-        "Pengembangan",
-        "Skor",
-        "Aksi",
+        "WaktuUji",
+        "WaktuPenerapan",
+        "SkorKematangan",
       ],
-      ...filteredData.map((d) => [
-        d.pemda,
-        d.akun,
-        d.nama,
-        d.inovasi,
-        d.tahapan,
-        d.inisiator,
-        d.koordinat,
-        d.urusan,
-        d.penerapan,
-        d.pengembangan,
-        d.skor,
-        d.aksi,
-      ]),
+
+     ...filteredData.map((d) => [
+  "Kabupaten Klaten",
+  d.namaAkun,
+  d.namaInovasi,
+  d.tahapan,
+  d.inisiator,
+  d.koordinat,
+  d.urusan,
+  d.waktuUji,
+  d.waktuPenerapan,
+  d.kematangan,
+]),
     ]
       .map((row) => row.join(","))
       .join("\n");
 
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = window.URL.createObjectURL(blob);
+    const blob = new Blob([csv], {
+      type: "text/csv",
+    });
 
-    const a = document.createElement("a");
+    const url =
+      window.URL.createObjectURL(
+        blob
+      );
+
+    const a =
+      document.createElement("a");
+
     a.href = url;
-    a.download = "data_inovasi.csv";
+
+    a.download =
+      "data_inovasi.csv";
+
     a.click();
   };
 
+  /* ================= STATS ================= */
+
+  const totalInovasi =
+    data.length;
+
+  const totalInisiatif =
+    data.filter(
+      (item) =>
+        item.tahapan ===
+        "Inisiatif"
+    ).length;
+
+  const totalUjiCoba =
+    data.filter(
+      (item) =>
+        item.tahapan ===
+        "Uji Coba"
+    ).length;
+
+  const totalPenerapan =
+    data.filter(
+      (item) =>
+        item.tahapan ===
+        "Penerapan"
+    ).length;
+
   const stats = [
-    { title: "Inovasi Dilaporkan", value: 0 },
-    { title: "Inovasi Dikirim", value: 0 },
-    { title: "Skor", value: 0 },
-    { title: "Inisiatif", value: 0 },
-    { title: "Uji Coba", value: 0 },
-    { title: "Penerapan", value: 0 },
+    {
+      title:
+        "Inovasi Yang Dilaporkan",
+
+      value: totalInovasi,
+
+      icon: <FaLightbulb />,
+
+      gradient: true,
+    },
+
+    {
+      title:
+        "Inovasi Yang Dikirim",
+
+      value: totalInovasi,
+
+      icon: <FaPaperPlane />,
+    },
+
+    {
+      title:
+        "Skor Jumlah Inovasi",
+
+      value:
+        totalInovasi > 0
+          ? (
+              (totalPenerapan /
+                totalInovasi) *
+              100
+            ).toFixed(2)
+          : "0.00",
+
+      icon: <FaCalculator />,
+    },
+
+    {
+      title: "Inisiatif",
+
+      value: totalInisiatif,
+
+      icon: <FaFistRaised />,
+    },
+
+    {
+      title: "Uji Coba",
+
+      value: totalUjiCoba,
+
+      icon: <FaHandsHelping />,
+    },
+
+    {
+      title: "Penerapan",
+
+      value: totalPenerapan,
+
+      icon: <FaCheckSquare />,
+    },
   ];
 
   return (
-    <div style={{ background: "#f4f6f9" }}>
-      <div style={{ padding: "20px" }}>
-        <h2>Inovasi Daerah</h2>
-        <p style={{ color: "#777" }}>
-          Update: {new Date().toLocaleString()}
-        </p>
+    <div style={page}>
+      <div style={container}>
+        {/* HEADER */}
+        <div>
+          <h1
+            style={{
+              marginBottom: "5px",
+            }}
+          >
+            Inovasi Daerah
+          </h1>
 
-        {/* STATS */}
+          <p style={subtitle}>
+            Update :{" "}
+            {new Date().toLocaleString()}
+          </p>
+        </div>
+
+        {/* CARD */}
         <div style={grid}>
           {stats.map((item, i) => (
-            <div key={i} style={card}>
-              <p>{item.title}</p>
-              <h1>{item.value}</h1>
+            <div
+              key={i}
+              style={{
+                ...card,
+
+                background:
+                  item.gradient
+                    ? "linear-gradient(135deg, #163B65, #E2AA2F)"
+                    : "white",
+
+                color:
+                  item.gradient
+                    ? "white"
+                    : "#111827",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+
+                  justifyContent:
+                    "space-between",
+
+                  alignItems:
+                    "flex-start",
+                }}
+              >
+                <div>
+                  <p
+                    style={{
+                      fontSize: "13px",
+
+                      fontWeight:
+                        "600",
+
+                      marginBottom:
+                        "10px",
+                    }}
+                  >
+                    {item.title}
+                  </p>
+
+                  <h1
+                    style={{
+                      fontSize: "34px",
+
+                      margin: 0,
+
+                      fontWeight:
+                        "bold",
+                    }}
+                  >
+                    {item.value}
+                  </h1>
+                </div>
+
+                <div
+                  style={{
+                    fontSize: "32px",
+
+                    color: "#1e3a8a",
+
+                    filter:
+                      "drop-shadow(0 10px 10px rgba(0,0,0,0.25))",
+                  }}
+                >
+                  {item.icon}
+                </div>
+              </div>
             </div>
           ))}
         </div>
 
         {/* DOWNLOAD */}
-        <h3 style={{ marginTop: "30px" }}>Unduh Data</h3>
-        <button style={downloadBtn} onClick={handleDownload}>
-          DOWNLOAD
-        </button>
+        <div
+          style={{
+            marginTop: "30px",
+          }}
+        >
+          <button
+            style={downloadBtn}
+            onClick={
+              handleDownload
+            }
+          >
+            DOWNLOAD DATA
+          </button>
+        </div>
 
         {/* TAB */}
         <div style={tabContainer}>
-          {["Semua", "Inisiatif", "Uji Coba", "Penerapan"].map((item) => (
+          {[
+            "Semua",
+            "Inisiatif",
+            "Uji Coba",
+            "Penerapan",
+          ].map((item) => (
             <button
               key={item}
-              onClick={() => setFilterStatus(item)}
-              style={filterStatus === item ? activeTab : tab}
+              onClick={() =>
+                setFilterStatus(
+                  item
+                )
+              }
+              style={
+                filterStatus ===
+                item
+                  ? activeTab
+                  : tab
+              }
             >
               {item}
             </button>
@@ -118,19 +360,48 @@ function Dashboard({ data }) {
 
         {/* MAIN CARD */}
         <div style={mainCard}>
+          {/* HEADER */}
           <div style={filterHeader}>
             <div>
-              <h3>Kabupaten Klaten</h3>
-              <p>bapperida IGA</p>
+              <h3
+                style={{
+                  marginBottom:
+                    "5px",
+                }}
+              >
+                Kabupaten Klaten
+              </h3>
+
+              <p
+                style={{
+                  color: "#777",
+                }}
+              >
+                bapperida IGA
+              </p>
             </div>
 
-            <div style={searchWrapper}>
-              <span style={icon}>🔍</span>
+            {/* SEARCH */}
+            <div
+              style={
+                searchWrapper
+              }
+            >
+              <span style={icon}>
+                🔍
+              </span>
+
               <input
                 placeholder="Pencarian"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                style={searchInput}
+                onChange={(e) =>
+                  setSearch(
+                    e.target.value
+                  )
+                }
+                style={
+                  searchInput
+                }
               />
             </div>
           </div>
@@ -138,14 +409,15 @@ function Dashboard({ data }) {
           {/* FILTER */}
           <div style={filterRow}>
             <select style={input}>
-              <option>Bentuk Inovasi</option>
+                           <option>Bentuk Inovasi</option>
               <option>Inovasi daerah lainnya sesuai dengan urusan pemerintahan yang menjadi kewenangan daerah</option>
               <option>Inovasi pelayanan publik</option>
               <option>inovasi tata kelola pemerintahan daerah</option>
               </select> 
 
+
             <select style={input}>
-                <option>Jenis Urusan</option>
+                             <option>Jenis Urusan</option>
                 <option>pendidikan</option>
                 <option>kesehatan</option>
                 <option>pekerjaan umum dan penataan ruang</option>
@@ -186,8 +458,9 @@ function Dashboard({ data }) {
                 <option>penunjang lainnya sesuai dengan ketentuan peraturan perundang-undangan</option>
               </select>
 
+
             <select style={input}>
-              <option>Inisiator</option>
+                <option>Inisiator</option>
                 <option>Kepala Daerah</option>
                 <option>Anggota DPRD</option>
                 <option>OPD</option>
@@ -195,53 +468,136 @@ function Dashboard({ data }) {
                 <option>Masyarakat</option>
               </select>
 
+
           </div>
 
-          {/* TABLE */}
-          <div style={{ overflowX: "auto" }}>
-            <table style={table}>
-              <thead>
-                <tr>
-                  <th style={thStyle}>Nama Pemda</th>
-                  <th style={thStyle}>Nama Akun</th>
-                  <th style={thStyle}>Nama Inovasi</th>
-                  <th style={thStyle}>Tahapan Inovasi</th>
-                  <th style={thStyle}>Nama Inisiator</th>
-                  <th style={thStyle}>Koordinat</th>
-                  <th style={thStyle}>Urusan</th>
-                  <th style={thStyle}>Penerapan</th>
-                  <th style={thStyle}>Pengembangan</th>
-                  <th style={thStyle}>Skor</th>
-                  <th style={thStyle}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredData.length === 0 ? (
-                  <tr>
-                    <td style={tdStyle} colSpan="11">
-                      Data kosong
-                    </td>
-                  </tr>
-                ) : (
-                  filteredData.map((item, i) => (
-                    <tr key={i}>
-                      <td style={tdStyle}>{item.pemda}</td>
-                      <td style={tdStyle}>{item.akun}</td>
-                      <td style={tdStyle}>{item.nama}</td>
-                      <td style={tdStyle}>{item.inovasi}</td>
-                      <td style={tdStyle}>{item.inisiator}</td>
-                      <td style={tdStyle}>{item.koordinat}</td>
-                      <td style={tdStyle}>{item.urusan}</td>
-                      <td style={tdStyle}>{item.penerapan}</td>
-                      <td style={tdStyle}>{item.pengembangan}</td>
-                      <td style={tdStyle}>{item.skor}</td>
-                      <td style={tdStyle}>{String(item.aksi)}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+        {/* ================= TABLE ================= */}
+
+<div
+  style={{
+    overflowX: "auto",
+    marginTop: "25px",
+  }}
+>
+  <table style={table}>
+    <thead>
+      <tr>
+        <th style={thStyle}>#</th>
+
+        <th style={thStyle}>
+          Nama Pemda
+        </th>
+
+        <th style={thStyle}>
+          Nama Akun
+        </th>
+
+        <th style={thStyle}>
+          Nama Inovasi*
+        </th>
+
+        <th style={thStyle}>
+          Tahapan Inovasi*
+        </th>
+
+        <th style={thStyle}>
+          Nama Inisiator*
+        </th>
+
+        <th style={thStyle}>
+          Koordinat*
+        </th>
+
+        <th style={thStyle}>
+          Urusan Pemerintahan Utama
+        </th>
+
+        <th style={thStyle}>
+          Waktu Penerapan Inovasi Daerah*
+        </th>
+
+        <th style={thStyle}>
+        Waktu Pengembangan Inovasi Daerah
+        </th>
+
+        <th style={thStyle}>
+          Estimasi Skor Kematangan
+        </th>
+
+        <th style={thStyle}>Aksi</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {filteredData.length === 0 ? (
+        <tr>
+          <td
+            colSpan="12"
+            style={emptyStyle}
+          >
+            Data kosong
+          </td>
+        </tr>
+      ) : (
+        filteredData.map((item, i) => (
+          <tr key={i}>
+            <td style={tdStyle}>
+              {i + 1}
+            </td>
+<td style={tdStyle}>
+  {"Kabupaten Klaten"}
+</td>
+
+<td style={tdStyle}>
+  {item.namaAkun}
+</td>
+
+<td style={tdStyle}>
+  {item.namaInovasi}
+</td>
+
+<td style={tdStyle}>
+  {item.tahapan}
+</td>
+
+<td style={tdStyle}>
+  {item.inisiator}
+</td>
+
+<td style={tdStyle}>
+  {item.koordinat}
+</td>
+
+<td style={tdStyle}>
+  {item.urusan}
+</td>
+
+<td style={tdStyle}>
+  {item.waktuUji}
+</td>
+
+<td style={tdStyle}>
+  {item.waktuPenerapan}
+</td>
+
+<td style={tdStyle}>
+  {item.kematangan}
+</td>
+
+            <td style={tdStyle}>
+              <button
+                style={aksiBtn}
+              >
+                Detail
+              </button>
+            </td>
+          </tr>
+        ))
+      )}
+</tbody>
+  </table>
+</div>
+
         </div>
       </div>
     </div>
@@ -250,114 +606,184 @@ function Dashboard({ data }) {
 
 /* ================= STYLE ================= */
 
+const page = {
+  background: "#f3f4f6",
+  minHeight: "100vh",
+  padding: "14px", // sebelumnya 25px
+};
+
+const container = {
+  width: "100%",
+};
+
+const subtitle = {
+  color: "#777",
+  fontSize: "12px", // sebelumnya 14px
+};
+
 const grid = {
   display: "grid",
   gridTemplateColumns: "repeat(3, 1fr)",
-  gap: "20px",
-  marginTop: "20px",
+  gap: "12px", // sebelumnya 20px
+  marginTop: "20px", // sebelumnya 25px
 };
 
 const card = {
-  background: "white",
-  padding: "20px",
-  borderRadius: "15px",
+  padding: "18px", // sebelumnya 24px
+  borderRadius: "18px", // sebelumnya 24px
+  minHeight: "110px", // sebelumnya 180px
+  boxShadow:
+    "0 4px 15px rgba(0,0,0,0.08)",
+  transition: "0.3s",
+  position: "relative",
+  overflow: "hidden",
 };
 
 const downloadBtn = {
-  padding: "10px 20px",
-  borderRadius: "20px",
-  border: "1px solid blue",
-  background: "white",
+  padding: "10px 20px", // sebelumnya 12px 25px
+  borderRadius: "999px",
+  border: "none",
+  background: "#1e3a8a",
+  color: "white",
+  fontWeight: "bold",
   cursor: "pointer",
+  fontSize: "13px", // sebelumnya 14px
 };
 
 const tabContainer = {
   display: "flex",
-  gap: "10px",
-  marginTop: "20px",
+  gap: "8px", // sebelumnya 10px
+  marginTop: "22px", // sebelumnya 30px
+  flexWrap: "wrap",
 };
 
 const tab = {
-  padding: "10px 15px",
-  background: "#ddd",
+  padding: "10px 16px", // sebelumnya 12px 20px
+  borderRadius: "999px",
   border: "none",
+  background: "#d1d5db",
   cursor: "pointer",
+  fontWeight: "600",
+  fontSize: "13px", // sebelumnya 14px
 };
 
 const activeTab = {
   ...tab,
-  background: "#0b2c5f",
+  background: "#1e3a8a",
   color: "white",
 };
 
 const mainCard = {
   background: "white",
-  padding: "20px",
-  marginTop: "20px",
-  borderRadius: "10px",
+  marginTop: "20px", // sebelumnya 25px
+  padding: "20px", // sebelumnya 25px
+  borderRadius: "18px", // sebelumnya 20px
+  boxShadow:
+    "0 4px 12px rgba(0,0,0,0.08)",
 };
 
 const filterHeader = {
   display: "flex",
-  justifyContent: "space-between",
+  justifyContent:
+    "space-between",
   alignItems: "center",
-  gap: "20px",
   flexWrap: "wrap",
+  gap: "16px",
 };
 
 const filterRow = {
   display: "grid",
-  gridTemplateColumns: "repeat(3, 1fr)",
-  gap: "20px",
-  marginTop: "20px",
+  gridTemplateColumns:
+    "repeat(auto-fit, minmax(220px, 1fr))",
+  gap: "14px", // sebelumnya 20px
+  marginTop: "20px", // sebelumnya 25px
 };
 
 const input = {
-  padding: "10px",
-  borderRadius: "8px",
-  border: "1px solid #ccc",
-};
-
-const table = {
-  width: "100%",
-  marginTop: "20px",
-  borderCollapse: "collapse",
-};
-
-const thStyle = {
-  borderBottom: "2px solid #ddd",
-  padding: "12px",
-  textAlign: "left",
-  background: "#f4f6f9",
-};
-
-const tdStyle = {
-  padding: "12px",
-  borderBottom: "1px solid #eee",
+  padding: "12px", // sebelumnya 14px
+  borderRadius: "10px", // sebelumnya 12px
+  border: "1px solid #d1d5db",
+  fontSize: "13px", // sebelumnya 14px
+  outline: "none",
+  background: "white",
 };
 
 const searchWrapper = {
   display: "flex",
   alignItems: "center",
-  background: "#f1f3f5",
+  background: "#f3f4f6",
   borderRadius: "999px",
-  padding: "6px 12px",
-  width: "220px",
-  border: "1px solid #ddd",
+  padding: "8px 14px", // sebelumnya 10px 16px
+  border:
+    "1px solid #d1d5db",
+  width: "220px", // sebelumnya 260px
 };
 
 const icon = {
-  fontSize: "12px",
   marginRight: "6px",
-  color: "#888",
+  fontSize: "13px",
 };
 
 const searchInput = {
   border: "none",
   outline: "none",
   background: "transparent",
-  fontSize: "13px",
   width: "100%",
+  fontSize: "13px", // sebelumnya 14px
 };
 
+const table = {
+  width: "100%",
+  borderCollapse: "collapse",
+  marginTop: "15px", // sebelumnya 20px
+  minWidth: "1600px", // sebelumnya 1900px
+};
+
+const thStyle = {
+  background: "#ffffff",
+  padding: "12px", // sebelumnya 16px
+  textAlign: "left",
+  fontSize: "13px", // sebelumnya 15px
+  fontWeight: "700",
+  color: "#111827",
+  borderBottom:
+    "4px solid #99f6e4",
+  whiteSpace: "nowrap",
+  position: "relative",
+  lineHeight: "20px", // sebelumnya 26px
+};
+
+const tdStyle = {
+  padding: "14px 12px", // sebelumnya 18px 16px
+  borderBottom:
+    "1px solid #e5e7eb",
+  fontSize: "13px", // sebelumnya 14px
+  color: "#374151",
+  verticalAlign: "top",
+  lineHeight: "20px", // sebelumnya 24px
+};
+
+const emptyStyle = {
+  textAlign: "center",
+  padding: "30px", // sebelumnya 40px
+  color: "#777",
+};
+
+const sortIcon = {
+  float: "right",
+  fontSize: "10px", // sebelumnya 12px
+  marginLeft: "8px",
+  color: "#111827",
+};
+
+const aksiBtn = {
+  padding: "7px 14px", // sebelumnya 8px 16px
+  border: "none",
+  borderRadius: "8px", // sebelumnya 10px
+  background: "#1e3a8a",
+  color: "white",
+  cursor: "pointer",
+  fontWeight: "600",
+  fontSize: "12px",
+};
 export default Dashboard;

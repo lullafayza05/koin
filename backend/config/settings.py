@@ -90,16 +90,15 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
- 'default': {
-  'ENGINE': 'django.db.backends.postgresql',
-  'NAME': 'postgres',
-  'USER': 'postgres.ymwjnubawhrbpgupwrsx',
-  'PASSWORD': 'inovasiklaten123',
-  'HOST': 'aws-1-ap-northeast-1.pooler.supabase.com',
-  'PORT': '5432',
- }
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'postgres',
+        'USER': 'postgres.flceoimexyksexuewsuv',
+        'PASSWORD': 'inovasiklaten',
+        'HOST': 'aws-1-ap-southeast-2.pooler.supabase.com',
+        'PORT': '6543',
+    }
 }
- 
 
 
 # Password validation

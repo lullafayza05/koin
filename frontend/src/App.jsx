@@ -4,12 +4,21 @@ import {
   Route,
 } from "react-router-dom";
 
-import { useState, useEffect } from "react";
+import "leaflet/dist/leaflet.css";
+
+import {
+  useState,
+  useEffect,
+} from "react";
 
 import "./App.css";
 
+/* ================= COMPONENT ================= */
+
 import Navbar from "./components/Navbar";
 import Clock from "./components/Clock";
+
+/* ================= PAGES ================= */
 
 import Home from "./pages/Home";
 import Pengumuman from "./pages/Pengumuman";
@@ -23,8 +32,13 @@ import Register from "./pages/Register";
 import DataInovasi from "./pages/DataInovasi";
 import DaftarLomba from "./pages/DaftarLomba";
 import DaftarMagang from "./pages/DaftarMagang";
+import Peta from "./pages/Peta";
+
+/* ================= PROTECTED ================= */
 
 import ProtectedRoute from "./ProtectedRoute";
+
+/* ================= DASHBOARD ================= */
 
 import Dashboard from "./Dashboard";
 import Menu from "./Menu";
@@ -38,23 +52,41 @@ function App() {
 
   const [dataInovasi, setDataInovasi] =
     useState(() => {
-      const saved =
-        localStorage.getItem("dataInovasi");
 
-      return saved ? JSON.parse(saved) : [];
+      const saved =
+        localStorage.getItem(
+          "dataInovasi"
+        );
+
+      return saved
+        ? JSON.parse(saved)
+        : [];
     });
 
-  /* ================= SIMPAN KE LOCAL STORAGE ================= */
+  /* ================= STATE EDIT ================= */
+
+  const [editData, setEditData] =
+    useState(null);
+
+  /* ================= LOCAL STORAGE ================= */
 
   useEffect(() => {
+
     localStorage.setItem(
       "dataInovasi",
-      JSON.stringify(dataInovasi)
+
+      JSON.stringify(
+        dataInovasi
+      )
     );
+
   }, [dataInovasi]);
 
   return (
     <Router>
+
+      {/* ================= NAVBAR ================= */}
+
       <Navbar />
       <Clock />
 
@@ -122,6 +154,11 @@ function App() {
           element={<DaftarLomba />}
         />
 
+        <Route
+          path="/peta"
+          element={<Peta />}
+        />
+
         {/* ================= DASHBOARD ================= */}
 
         <Route
@@ -130,7 +167,9 @@ function App() {
             <ProtectedRoute>
               <Menu>
                 <Dashboard
-                  data={dataInovasi}
+                  data={
+                    dataInovasi
+                  }
                 />
               </Menu>
             </ProtectedRoute>
@@ -140,17 +179,23 @@ function App() {
         {/* ================= LIST INOVASI ================= */}
 
         <Route
-          path="/listinovasi"
-          element={
-            <ProtectedRoute>
-              <Menu>
-                <ListInovasi
-                  data={dataInovasi}
-                />
-              </Menu>
-            </ProtectedRoute>
+  path="/listinovasi"
+  element={
+    <ProtectedRoute>
+      <Menu>
+        <ListInovasi
+          data={dataInovasi}
+          setDataInovasi={
+            setDataInovasi
+          }
+          setEditData={
+            setEditData
           }
         />
+      </Menu>
+    </ProtectedRoute>
+  }
+/>
 
         {/* ================= DATABASE ================= */}
 
@@ -159,12 +204,27 @@ function App() {
           element={
             <ProtectedRoute>
               <Menu>
+
                 <Database
-                  dataInovasi={dataInovasi}
+
+                  dataInovasi={
+                    dataInovasi
+                  }
+
                   setDataInovasi={
                     setDataInovasi
                   }
+
+                  editData={
+                    editData
+                  }
+
+                  setEditData={
+                    setEditData
+                  }
+
                 />
+
               </Menu>
             </ProtectedRoute>
           }
@@ -173,26 +233,34 @@ function App() {
         {/* ================= MENU LAIN ================= */}
 
         <Route
-          path="/peta"
-          element={<h1>Peta Indeks</h1>}
-        />
-
-        <Route
           path="/data-indeks"
-          element={<h1>Data Indeks</h1>}
+          element={
+            <h1>
+              Data Indeks
+            </h1>
+          }
         />
 
         <Route
           path="/pemenang-iga"
-          element={<h1>Pemenang IGA</h1>}
+          element={
+            <h1>
+              Pemenang IGA
+            </h1>
+          }
         />
 
         <Route
           path="/web-inovasi"
-          element={<h1>Web Inovasi</h1>}
+          element={
+            <h1>
+              Web Inovasi
+            </h1>
+          }
         />
 
       </Routes>
+
     </Router>
   );
 }
