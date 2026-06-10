@@ -29,6 +29,7 @@ urlpatterns = [
     # API APP
     path('api/inovasi/', include('inovasi.urls')),
     path('api/pengaduan/', include('pengaduan.urls')),
+    path('api/lomba/', include('lomba.urls')),
 
     # ROOT
     path('', lambda request: HttpResponse("Backend API berjalan")),

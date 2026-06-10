@@ -40,7 +40,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'inovasi',
-    'pengaduan'
+    'pengaduan',
+    'lomba'
 ]
 
 from datetime import timedelta
@@ -91,12 +92,8 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'postgres',
-        'USER': 'postgres.flceoimexyksexuewsuv',
-        'PASSWORD': 'inovasiklaten',
-        'HOST': 'aws-1-ap-southeast-2.pooler.supabase.com',
-        'PORT': '6543',
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 
