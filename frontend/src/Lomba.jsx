@@ -1,10 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function Lomba() {
-  const [data, setData] = useState([
-    { id: 1, nama: "Smart City", peserta: "Nyakk", nilai: 80 },
-    { id: 2, nama: "E-Gov", peserta: "Helii", nilai: 70 },
-  ]);
+  const [data, setData] = useState([]);
 
   const [form, setForm] = useState({
     id: null,
@@ -14,6 +11,16 @@ function Lomba() {
   });
 
   const [search, setSearch] = useState("");
+
+  // ================= LOAD DATA =================
+  useEffect(() => {
+    fetch("http://127.0.0.1:8000/api/lomba/")
+      .then((res) => res.json())
+      .then((result) => {
+        setData(result);
+      })
+      .catch((err) => console.error(err));
+  }, []);
 
   // ================= SEARCH =================
   const filteredData = data.filter((item) =>
@@ -32,33 +39,43 @@ function Lomba() {
     }));
 
   // ================= SUBMIT =================
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!form.nama || !form.peserta || !form.nilai) {
       alert("Semua field wajib diisi!");
       return;
     }
 
-    if (form.id) {
-      setData(data.map((d) => (d.id === form.id ? form : d)));
-    } else {
-      setData([
-        ...data,
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8000/api/lomba/",
         {
-          ...form,
-          id: Date.now(),
-          nilai: Number(form.nilai),
-        },
-      ]);
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            nama: form.nama,
+            peserta: form.peserta,
+            nilai: Number(form.nilai),
+          }),
+        }
+      );
+
+      const newData = await response.json();
+
+      setData([...data, newData]);
+
+      setForm({
+        id: null,
+        nama: "",
+        peserta: "",
+        nilai: "",
+      });
+    } catch (error) {
+      console.error(error);
     }
-
-    setForm({
-      id: null,
-      nama: "",
-      peserta: "",
-      nilai: "",
-    });
   };
-
+  
   // ================= EDIT =================
   const handleEdit = (item) => {
     setForm(item);
