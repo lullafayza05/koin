@@ -1,24 +1,13 @@
-import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import logo from "../assets/logobaperda.png";
+import { Link } from "react-router-dom";
 
 function Navbar() {
-  const navigate = useNavigate();
-
-  const [open, setOpen] = useState(false);
-
   const token = localStorage.getItem("token");
-
-  const username =
-    localStorage.getItem("username");
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    localStorage.removeItem("username");
+    localStorage.removeItem("refresh");
 
-    navigate("/login");
-
-    window.location.reload();
+    window.location.href = "/";
   };
 
   return (
@@ -32,11 +21,9 @@ function Navbar() {
         borderBottom: "1px solid #ddd",
         maxWidth: "1400px",
         margin: "0 auto",
-        position: "relative",
       }}
     >
-      {/* ================= LOGO ================= */}
-
+      {/* LOGO */}
       <div
         style={{
           display: "flex",
@@ -44,9 +31,7 @@ function Navbar() {
           gap: "10px",
         }}
       >
-        <div className="coin-logo">
-          🪙
-        </div>
+        <div className="coin-logo">🪙</div>
 
         <h3
           style={{
@@ -58,8 +43,7 @@ function Navbar() {
         </h3>
       </div>
 
-      {/* ================= MENU ================= */}
-
+      {/* MENU */}
       <ul
         style={{
           display: "flex",
@@ -73,63 +57,59 @@ function Navbar() {
         }}
       >
         <li>
-          <Link
-            to="/"
-            className="menu-link"
-          >
+          <Link to="/" className="menu-link">
             Home
           </Link>
         </li>
 
         <li>
-          <Link
-            to="/pengumuman"
-            className="menu-link"
-          >
+          <Link to="/pengumuman" className="menu-link">
             Pengumuman
           </Link>
         </li>
 
         <li>
-          <Link
-            to="/pedoman"
-            className="menu-link"
-          >
+          <Link to="/pedoman" className="menu-link">
             Pedoman Nilai Indeks
           </Link>
         </li>
 
         <li>
-          <Link
-            to="/manual-book"
-            className="menu-link"
-          >
+          <Link to="/manual-book" className="menu-link">
             Manual Book
           </Link>
         </li>
 
         <li>
-          <Link
-            to="/galeri"
-            className="menu-link"
-          >
+          <Link to="/galeri" className="menu-link">
             Galeri
           </Link>
         </li>
 
         <li>
-          <Link
-            to="/berita"
-            className="menu-link"
-          >
+          <Link to="/berita" className="menu-link">
             Berita
           </Link>
         </li>
       </ul>
 
-      {/* ================= LOGIN / PROFILE ================= */}
-
-      {!token ? (
+      {/* LOGIN / LOGOUT */}
+      {token ? (
+        <button
+          onClick={handleLogout}
+          style={{
+            background: "#dc2626",
+            color: "white",
+            border: "none",
+            padding: "10px 22px",
+            borderRadius: "20px",
+            cursor: "pointer",
+            fontWeight: "600",
+          }}
+        >
+          Logout
+        </button>
+      ) : (
         <Link to="/login">
           <button
             style={{
@@ -145,87 +125,9 @@ function Navbar() {
             Login
           </button>
         </Link>
-      ) : (
-        <div
-          style={{
-            position: "relative",
-          }}
-        >
-          <button
-            onClick={() =>
-              setOpen(!open)
-            }
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              background: "#f3f4f6",
-              border: "none",
-              padding: "10px 18px",
-              borderRadius: "999px",
-              cursor: "pointer",
-              fontWeight: "600",
-            }}
-          >
-            👤 {username}
-          </button>
-
-          {open && (
-            <div
-              style={{
-                position: "absolute",
-                right: 0,
-                top: "55px",
-                background: "white",
-                borderRadius: "14px",
-                boxShadow:
-                  "0 5px 20px rgba(0,0,0,0.12)",
-                width: "180px",
-                overflow: "hidden",
-                zIndex: 999,
-              }}
-            >
-              <button
-                onClick={() =>
-                  navigate(
-                    "/dashboard"
-                  )
-                }
-                style={dropdownBtn}
-              >
-                Dashboard
-              </button>
-
-              <button
-                onClick={
-                  handleLogout
-                }
-                style={{
-                  ...dropdownBtn,
-                  color: "red",
-                }}
-              >
-                Logout
-              </button>
-            </div>
-          )}
-        </div>
       )}
     </nav>
   );
 }
-
-/* ================= STYLE ================= */
-
-const dropdownBtn = {
-  width: "100%",
-  padding: "14px",
-  border: "none",
-  background: "white",
-  cursor: "pointer",
-  textAlign: "left",
-  fontSize: "14px",
-  fontWeight: "500",
-};
 
 export default Navbar;

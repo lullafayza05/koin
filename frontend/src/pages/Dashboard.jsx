@@ -1,21 +1,31 @@
-import Header from "../components/Header";
-import Card from "../components/Card";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
-  return (
-    <div style={{ padding: "20px" }}>
-      <Header />
+  const navigate = useNavigate();
 
-      <div style={{
-        display: "flex",
-        gap: "20px",
-        marginTop: "30px"
-      }}>
-        <Card title="Peta Indeks" />
-        <Card title="Data Indeks" />
-        <Card title="Pemenang IGA" />
-        <Card title="Tuxedovation" />
-      </div>
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      navigate("/login");
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("refresh");
+
+    navigate("/login");
+  };
+
+  return (
+    <div>
+      <h1>Dashboard Admin</h1>
+
+      <button onClick={handleLogout}>
+        Logout
+      </button>
     </div>
   );
 }

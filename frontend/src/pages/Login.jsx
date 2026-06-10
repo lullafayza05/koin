@@ -41,7 +41,7 @@ function Login() {
         localStorage.setItem("refresh", data.refresh);
 
         // Redirect tanpa notifikasi
-        navigate("/dashboard");
+        window.location.href = "/dashboard";
       } else {
         alert(data.detail || "Username atau password salah!");
       }
