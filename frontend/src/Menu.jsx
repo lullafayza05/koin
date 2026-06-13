@@ -1,22 +1,9 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
-import Lomba from "./Lomba";
-import Database from "./Database";
-import Dashboard from "./Dashboard";
-import DashboardIGA from "./DashboardIGA";
-import ListInovasi from "./ListInovasi";
-
-function Menu() {
+function Menu({ children }) {
   const [openSidebar, setOpenSidebar] =
     useState(true);
-
-  const [page, setPage] =
-    useState("list");
-
-  /* ================= DATA GLOBAL ================= */
-
-  const [dataInovasi, setDataInovasi] =
-    useState([]);
 
   return (
     <div
@@ -32,41 +19,33 @@ function Menu() {
             Bar Menu
           </h3>
 
-          <div
-            style={menuItem}
-            onClick={() =>
-              setPage("dashboard")
-            }
+          <Link
+            to="/dashboard"
+            style={menuLink}
           >
             Dashboard
-          </div>
+          </Link>
 
-          <div
-            style={menuItem}
-            onClick={() =>
-              setPage("dashboardiga")
-            }
+           <Link
+            to="/dashboardiga"
+            style={menuLink}
           >
-            Dashboard IGA
-          </div>
+             Dashboard IGA
+          </Link>
 
-          <div
-            style={menuItem}
-            onClick={() =>
-              setPage("list")
-            }
+          <Link
+            to="/listinovasi"
+            style={menuLink}
           >
             List Inovasi
-          </div>
+          </Link>
 
-          <div
-            style={menuItem}
-            onClick={() =>
-              setPage("lomba")
-            }
+          <Link 
+            to="/lomba" 
+            style={menuLink}
           >
             Lomba Inovasi
-          </div>
+          </Link>
         </div>
       )}
 
@@ -100,58 +79,32 @@ function Menu() {
         </div>
 
         {/* CONTENT */}
-        <div style={{ padding: "20px" }}>
-          {page === "dashboard" && (
-            <Dashboard
-              data={dataInovasi}
-            />
-          )}
-
-          {page === "dashboardiga" && (
-            <DashboardIGA
-              data={dataInovasi}
-            />
-          )}
-
-          {page === "list" && (
-            <ListInovasi
-              data={dataInovasi}
-              setPage={setPage}
-            />
-          )}
-
-          {page === "database" && (
-            <Database
-              setDataInovasi={
-                setDataInovasi
-              }
-              dataInovasi={
-                dataInovasi
-              }
-              setPage={setPage}
-            />
-          )}
-
-          {page === "lomba" && (
-            <Lomba />
-          )}
+        <div
+          style={{
+            padding: "20px",
+          }}
+        >
+          {children}
         </div>
       </div>
     </div>
   );
 }
 
-/* STYLE */
+/* ================= STYLE ================= */
 
 const sidebar = {
   width: "230px",
   background: "#1e3a5f",
   color: "white",
+  minHeight: "100vh",
 };
 
-const menuItem = {
+const menuLink = {
+  display: "block",
   padding: "15px 20px",
-  cursor: "pointer",
+  color: "white",
+  textDecoration: "none",
   borderBottom:
     "1px solid rgba(255,255,255,0.1)",
 };

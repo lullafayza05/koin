@@ -4,6 +4,7 @@ import React, {
 } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
+import { useNavigate } from "react-router-dom";
 
 function Database({
   setDataInovasi,
@@ -13,7 +14,7 @@ function Database({
   setEditData,
 }) {
   /* ================= STATE ================= */
-
+  const navigate = useNavigate();
   const [username] = useState("bapperidaiga");
   const [formData, setFormData] = useState({
   namaInovasi: "",
@@ -80,7 +81,7 @@ const handleChange = (e) => {
   });
 };
 
-const handleSubmit = () => {
+const handleSubmit = async () => {
   if (
     !formData.namaInovasi ||
     !formData.tahapan ||
@@ -113,42 +114,61 @@ if (formData.tahapan === "Inisiatif") {
   skorKematangan = 3;
 }
 
- const dataBaru = {
-  id: Date.now(),
-
-  namaPemda: "Kabupaten Klaten",
-
+const dataBaru = {
   namaInovasi: formData.namaInovasi,
-
   namaAkun: username,
-
   tahapan: formData.tahapan,
-
-  inisiator: formData.inisiator,
-
+  koordinat: koordinat,
   urusan: formData.urusan,
-
   waktuUji: formData.waktuUji,
-
   waktuPenerapan:
     formData.waktuPenerapan,
-
-  perkembangan:
-    formData.perkembangan,
-
-  koordinat: koordinat,
-
   kematangan: skorKematangan,
 };
 
-  setDataInovasi([
-    ...dataInovasi,
-    dataBaru,
-  ]);
+try {
 
-  alert("Data berhasil disimpan!");
+  const response =
+    await fetch(
+      "http://127.0.0.1:8000/api/inovasi/create/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type":
+            "application/json",
+        },
+        body: JSON.stringify(
+          dataBaru
+        ),
+      }
+    );
 
-  setPage("listinovasi");
+  const result =
+    await response.json();
+
+  setDataInovasi((prev) => [...prev, result]);
+
+  if (!response.ok) {
+    console.log(result);
+    alert("Gagal menyimpan");
+    return;
+  }
+
+  alert(
+    "Data berhasil disimpan!"
+  );
+
+  navigate("/listinovasi");
+
+} catch (err) {
+
+  console.error(err);
+
+  alert(
+    "Tidak dapat terhubung ke server"
+  );
+
+}
 };
   return (
     <div style={pageWrapper}>

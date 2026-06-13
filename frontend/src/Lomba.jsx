@@ -14,6 +14,17 @@ function Lomba() {
 
   // ================= LOAD DATA =================
   useEffect(() => {
+  fetch("http://127.0.0.1:8000/api/inovasi/")
+    .then((res) => res.json())
+    .then((data) => {
+      setDataInovasi(data);
+    })
+    .catch((err) => {
+      console.error(err);
+    });
+}, []);
+
+  useEffect(() => {
     fetch("http://127.0.0.1:8000/api/lomba/")
       .then((res) => res.json())
       .then((result) => {

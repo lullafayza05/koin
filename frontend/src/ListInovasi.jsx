@@ -1,12 +1,15 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function ListInovasi({
   data = [],
-  setPage,
   setDataInovasi,
   setEditData,
+
 }) {
   
+  const navigate = useNavigate();
+
   const [search, setSearch] =
     useState("");
 
@@ -284,9 +287,7 @@ const handleDownloadExcel = (
 
             <button
               style={addBtn}
-              onClick={() =>
-                setPage("database")
-              }
+              onClick={() => navigate("/database")}
             >
               Tambah Inovasi
               Pemerintah Daerah

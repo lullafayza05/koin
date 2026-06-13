@@ -33,7 +33,8 @@ import DataInovasi from "./pages/DataInovasi";
 import DaftarLomba from "./pages/DaftarLomba";
 import DaftarMagang from "./pages/DaftarMagang";
 import Peta from "./pages/Peta";
-
+import DashboardIGA from "./DashboardIGA"; 
+import Lomba from "./Lomba";
 /* ================= PROTECTED ================= */
 
 import ProtectedRoute from "./ProtectedRoute";
@@ -47,51 +48,40 @@ import ListInovasi from "./ListInovasi";
 import Database from "./Database";
 
 function App() {
-
-  /* ================= STATE DATA ================= */
+  /* ================= STATE ================= */
 
   const [dataInovasi, setDataInovasi] =
-    useState(() => {
-
-      const saved =
-        localStorage.getItem(
-          "dataInovasi"
-        );
-
-      return saved
-        ? JSON.parse(saved)
-        : [];
-    });
-
-  /* ================= STATE EDIT ================= */
+    useState([]);
 
   const [editData, setEditData] =
     useState(null);
 
-  /* ================= LOCAL STORAGE ================= */
+  /* ================= AMBIL DATA DARI DJANGO ================= */
 
   useEffect(() => {
-
-    localStorage.setItem(
-      "dataInovasi",
-
-      JSON.stringify(
-        dataInovasi
-      )
-    );
-
-  }, [dataInovasi]);
+    fetch(
+      "http://127.0.0.1:8000/api/inovasi/"
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        setDataInovasi(data);
+      })
+      .catch((err) => {
+        console.error(
+          "Gagal mengambil data:",
+          err
+        );
+      });
+  }, []);
 
   return (
     <Router>
-
       {/* ================= NAVBAR ================= */}
 
       <Navbar />
       <Clock />
 
       <Routes>
-
         {/* ================= PUBLIK ================= */}
 
         <Route
@@ -167,9 +157,7 @@ function App() {
             <ProtectedRoute>
               <Menu>
                 <Dashboard
-                  data={
-                    dataInovasi
-                  }
+                  data={dataInovasi}
                 />
               </Menu>
             </ProtectedRoute>
@@ -179,23 +167,48 @@ function App() {
         {/* ================= LIST INOVASI ================= */}
 
         <Route
-  path="/listinovasi"
-  element={
-    <ProtectedRoute>
-      <Menu>
-        <ListInovasi
-          data={dataInovasi}
-          setDataInovasi={
-            setDataInovasi
-          }
-          setEditData={
-            setEditData
+          path="/listinovasi"
+          element={
+            <ProtectedRoute>
+              <Menu>
+                <ListInovasi
+                  data={dataInovasi}
+                  setDataInovasi={
+                    setDataInovasi
+                  }
+                  setEditData={
+                    setEditData
+                  }
+                />
+              </Menu>
+            </ProtectedRoute>
           }
         />
-      </Menu>
-    </ProtectedRoute>
-  }
-/>
+
+        <Route
+        path="/dashboardiga"
+        element={
+          <ProtectedRoute>
+            <Menu>
+               <DashboardIGA
+                  data={dataInovasi}
+               />
+              </Menu>
+            </ProtectedRoute>
+           }
+        />
+
+        <Route
+        path="/lomba"
+        element={
+          <ProtectedRoute>
+            <Menu>
+              <Lomba/>
+            </Menu>
+          </ProtectedRoute>
+         }
+       />
+       
 
         {/* ================= DATABASE ================= */}
 
@@ -204,27 +217,18 @@ function App() {
           element={
             <ProtectedRoute>
               <Menu>
-
                 <Database
-
                   dataInovasi={
                     dataInovasi
                   }
-
                   setDataInovasi={
                     setDataInovasi
                   }
-
-                  editData={
-                    editData
-                  }
-
+                  editData={editData}
                   setEditData={
                     setEditData
                   }
-
                 />
-
               </Menu>
             </ProtectedRoute>
           }
@@ -235,9 +239,7 @@ function App() {
         <Route
           path="/data-indeks"
           element={
-            <h1>
-              Data Indeks
-            </h1>
+            <h1>Data Indeks</h1>
           }
         />
 
@@ -258,9 +260,7 @@ function App() {
             </h1>
           }
         />
-
       </Routes>
-
     </Router>
   );
 }
